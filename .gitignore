@@ -1,0 +1,15 @@
+.vercel
+.env.local
+.env*.local
+
+.vercel
+.env*
+.next/
+node_modules/
+*.tsbuildinfo
+
+# Hasil tes watermark (dev-only)
+.tmp-check
+
+# Log dev server
+dev.log

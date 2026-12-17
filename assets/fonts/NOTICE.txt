@@ -1,0 +1,12 @@
+Noto Sans (Regular)
+Copyright 2015-2021 Google LLC. All Rights Reserved.
+
+Font Name:    Noto Sans
+License:      SIL Open Font License, Version 1.1
+License file: OFL.txt (di folder yang sama)
+Homepage:     https://scripts.sil.org/OFL
+
+Berkas NotoSans-Regular.ttf diambil dari paket Next.js
+(next/dist/compiled/@vercel/og) — Next membundel font ini untuk merender teks
+server-side. Font dipakai supaya watermark yang digambar di server tidak
+bergantung pada font sistem yang terpasang di server.

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — Presensi Ubu Villa</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons (FontAwesome) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            DEFAULT: '#1A7B8B', // Ubu Villa Teal
+                            light: '#EAF5F5',
+                            dark: '#146573'
+                        },
+                        status: {
+                            hadir: '#16a34a',
+                            terlambat: '#ca8a04',
+                            alpha: '#dc2626',
+                            absen: '#6b7280'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #F3F4F6; }
+        
+        /* Hide scrollbar for nav but allow scrolling */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Smooth transitions for tabs */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col font-sans">
+
+    <!-- Header & Top Navigation -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <img src="images.png" alt="Ubu Villa Logo" class="h-10 w-10 object-contain drop-shadow-sm">
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-gray-900 tracking-tight">Presensi Admin</h1>
+                    <p class="text-xs text-brand font-semibold uppercase tracking-wider">Ubu Villa</p>
+                </div>
+            </div>
+            
+            <!-- User Profile -->
+            <div class="flex items-center gap-5">
+                <button class="relative p-2 text-gray-400 hover:text-brand transition-colors">
+                    <i class="fa-regular fa-bell text-xl"></i>
+                    <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+                <div class="flex items-center gap-3 cursor-pointer group">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-bold text-gray-800 group-hover:text-brand transition-colors">Admin Utama</p>
+                        <p class="text-xs text-gray-500">Superadmin</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-brand-light text-brand border border-brand/20 flex items-center justify-center font-bold shadow-sm">
+                        AD
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Horizontal Tabs -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex overflow-x-auto hide-scrollbar -mb-px space-x-8" aria-label="Tabs">
+                <button onclick="switchTab('tab-harian')" id="btn-harian" class="tab-btn active border-brand text-brand whitespace-nowrap py-4 px-1 border-b-2 font-semibold text-sm flex items-center gap-2 transition-colors">
+                    <i class="fa-solid fa-chart-pie"></i> Harian
+                </button>
+                <button onclick="switchTab('tab-bulanan')" id="btn-bulanan" class="tab-btn border-transparent text-gray-500 hover:text-brand hover:border-brand/50 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2 transition-colors">
+                    <i class="fa-regular fa-calendar-days"></i> Bulanan
+                </button>
+                <button onclick="switchTab('tab-villa')" id="btn-villa" class="tab-btn border-transparent text-gray-500 hover:text-brand hover:border-brand/50 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2 transition-colors">
+                    <i class="fa-solid fa-house-user"></i> Per Villa
+                </button>
+                <button onclick="switchTab('tab-individu')" id="btn-individu" class="tab-btn border-transparent text-gray-500 hover:text-brand hover:border-brand/50 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2 transition-colors">
+                    <i class="fa-regular fa-user"></i> Individu
+                </button>
+                <button onclick="switchTab('tab-laporan')" id="btn-laporan" class="tab-btn border-transparent text-gray-500 hover:text-brand hover:border-brand/50 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2 transition-colors">
+                    <i class="fa-regular fa-file-lines"></i> Rincian
+                </button>
+                <button onclick="switchTab('tab-izin')" id="btn-izin" class="tab-btn border-transparent text-gray-500 hover:text-brand hover:border-brand/50 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2 transition-colors">
+                    <i class="fa-solid fa-envelope-open-text"></i> Pengajuan Izin
+                    <span class="bg-red-100 text-red-600 py-0.5 px-2 rounded-full text-xs font-bold ml-1">2</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ==================== TAB 1: REKAP HARIAN ==================== -->
+        <div id="tab-harian" class="tab-content active space-y-6">
+            
+            <!-- Date Filter -->
+            <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                <h2 class="text-lg font-bold text-gray-800">Ringkasan Kehadiran</h2>
+                <div class="flex items-center bg-gray-50 rounded-xl border border-gray-200 p-1">
+                    <button class="p-2 hover:bg-white rounded-lg text-gray-600 transition-colors shadow-sm"><i class="fa-solid fa-chevron-left"></i></button>
+                    <div class="px-4 py-2 font-semibold text-gray-800 cursor-pointer flex items-center gap-2">
+                        <i class="fa-regular fa-calendar text-brand"></i> Hari Ini (12 Nov 2026)
+                    </div>
+                    <button class="p-2 hover:bg-white rounded-lg text-gray-600 transition-colors shadow-sm"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 relative overflow-hidden group hover:border-status-hadir transition-colors">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-status-hadir/10 rounded-bl-full -mr-4 -mt-4"></div>
+                    <p class="text-sm font-semibold text-gray-500 mb-1">Hadir</p>
+                    <div class="flex items-end justify-between">
+                        <h3 class="text-3xl font-bold text-status-hadir">22 <span class="text-sm font-medium text-gray-400">staff</span></h3>
+                        <i class="fa-solid fa-circle-check text-status-hadir/20 text-4xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 relative overflow-hidden group hover:border-status-terlambat transition-colors">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-status-terlambat/10 rounded-bl-full -mr-4 -mt-4"></div>
+                    <p class="text-sm font-semibold text-gray-500 mb-1">Terlambat</p>
+                    <div class="flex items-end justify-between">
+                        <h3 class="text-3xl font-bold text-status-terlambat">3 <span class="text-sm font-medium text-gray-400">staff</span></h3>
+                        <i class="fa-solid fa-clock text-status-terlambat/20 text-4xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 relative overflow-hidden group hover:border-status-alpha transition-colors">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-status-alpha/10 rounded-bl-full -mr-4 -mt-4"></div>
+                    <p class="text-sm font-semibold text-gray-500 mb-1">Izin / Alpha</p>
+                    <div class="flex items-end justify-between">
+                        <h3 class="text-3xl font-bold text-status-alpha">2 <span class="text-sm font-medium text-gray-400">staff</span></h3>
+                        <i class="fa-solid fa-circle-xmark text-status-alpha/20 text-4xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 relative overflow-hidden group hover:border-gray-300 transition-colors">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-gray-100 rounded-bl-full -mr-4 -mt-4"></div>
+                    <p class="text-sm font-semibold text-gray-500 mb-1">Belum Absen</p>
+                    <div class="flex items-end justify-between">
+                        <h3 class="text-3xl font-bold text-gray-600">3 <span class="text-sm font-medium text-gray-400">staff</span></h3>
+                        <i class="fa-solid fa-circle-question text-gray-200 text-4xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-5 border-b border-gray-100 flex flex-col sm:flex-row justify-between gap-4">
+                    <h3 class="font-bold text-gray-800 text-lg">Daftar Presensi Harian</h3>
+                    <div class="flex gap-2">
+                        <input type="text" placeholder="Cari nama staff..." class="px-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-brand/20 focus:border-brand w-full sm:w-64 outline-none bg-gray-50">
+                        <button class="bg-brand text-white px-4 py-2 rounded-lg hover:bg-brand-dark transition-colors font-medium text-sm shadow-sm">
+                            <i class="fa-solid fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-brand-light text-brand-dark text-xs uppercase tracking-wider">
+                                <th class="px-6 py-4 font-bold">Nama Staff</th>
+                                <th class="px-6 py-4 font-bold">Villa</th>
+                                <th class="px-6 py-4 font-bold text-center">Jam Masuk</th>
+                                <th class="px-6 py-4 font-bold text-center">Jam Pulang</th>
+                                <th class="px-6 py-4 font-bold">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 text-sm">
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-gray-800">Budi Santoso</td>
+                                <td class="px-6 py-4 text-gray-600"><i class="fa-solid fa-house text-brand/50 mr-1.5"></i>Ubu Villa Amarta</td>
+                                <td class="px-6 py-4 font-medium text-gray-700 text-center">07:45</td>
+                                <td class="px-6 py-4 font-medium text-gray-700 text-center">17:03</td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-green-50 text-status-hadir border border-green-100">
+                                        <i class="fa-solid fa-check"></i> Tepat Waktu
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-gray-800">Sari Rahmawati</td>
+                                <td class="px-6 py-4 text-gray-600"><i class="fa-solid fa-house text-brand/50 mr-1.5"></i>Ubu Villa Nismara</td>
+                                <td class="px-6 py-4 font-bold text-status-terlambat text-center">08:15</td>
+                                <td class="px-6 py-4 font-medium text-gray-400 text-center">--:--</td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-yellow-50 text-status-terlambat border border-yellow-100">
+                                        <i class="fa-solid fa-triangle-exclamation"></i> Terlambat
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 font-semibold text-gray-800">Anton Wijaya</td>
+                                <td class="px-6 py-4 text-gray-600"><i class="fa-solid fa-house text-brand/50 mr-1.5"></i>Ubu Villa Donoloyo</td>
+                                <td class="px-6 py-4 font-medium text-gray-400 text-center">--:--</td>
+                                <td class="px-6 py-4 font-medium text-gray-400 text-center">--:--</td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-gray-100 text-gray-600 border border-gray-200">
+                                        <i class="fa-solid fa-minus"></i> Belum Absen
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: LAPORAN BULANAN ==================== -->
+        <div id="tab-bulanan" class="tab-content space-y-6">
+            
+            <div class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                <h2 class="text-lg font-bold text-gray-800">Laporan Bulanan (Nov 2026)</h2>
+                <button class="bg-brand text-white px-4 py-2 rounded-lg hover:bg-brand-dark transition-colors font-medium text-sm shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-download"></i> Unduh Laporan
+                </button>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 text-center">
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Total Presensi</p>
+                    <h3 class="text-2xl font-black text-gray-800">1.240</h3>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 text-center">
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Rata-rata Hadir</p>
+                    <h3 class="text-2xl font-black text-brand">91.3%</h3>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 text-center">
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Ketepatan Waktu</p>
+                    <h3 class="text-2xl font-black text-status-hadir">87.5%</h3>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 text-center">
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Hari Kerja</p>
+                    <h3 class="text-2xl font-black text-gray-800">22 <span class="text-sm font-medium text-gray-500">hr</span></h3>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 text-center md:col-span-1 col-span-2">
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Alpha / Izin</p>
+                    <h3 class="text-2xl font-black text-status-alpha">14 <span class="text-sm font-medium text-gray-500">kali</span></h3>
+                </div>
+            </div>
+
+            <!-- Chart Placeholder -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-bold text-gray-800 mb-6 text-lg">Tren Kehadiran Bulanan</h3>
+                <div class="w-full h-72 relative">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: PER VILLA (GRID CARD) ==================== -->
+        <div id="tab-villa" class="tab-content space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800">Rekap Performa Villa</h2>
+                    <p class="text-sm text-gray-500">Pantau performa kehadiran staff per lokasi.</p>
+                </div>
+                <select class="border border-gray-200 rounded-lg px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-50 outline-none focus:ring-2 focus:ring-brand/20">
+                    <option>Bulan Ini (Nov 2026)</option>
+                    <option>Bulan Lalu (Okt 2026)</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Villa Card 1 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow group">
+                    <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-brand-light to-white flex items-center justify-between">
+                        <h3 class="font-bold text-brand-dark text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-house text-brand"></i> Amarta
+                        </h3>
+                        <span class="bg-brand text-white text-xs px-2.5 py-1 rounded-md font-bold shadow-sm">96% Hadir</span>
+                    </div>
+                    <div class="p-5 space-y-3">
+                        <div class="flex justify-between items-center text-sm border-b border-gray-50 pb-2">
+                            <span class="text-gray-500 font-medium">Jumlah Staff:</span>
+                            <span class="font-bold text-gray-800">5 Orang</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm border-b border-gray-50 pb-2">
+                            <span class="text-gray-500 font-medium">Total Terlambat:</span>
+                            <span class="font-bold text-status-terlambat">2 Hari</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm pb-2">
+                            <span class="text-gray-500 font-medium">Total Alpha/Izin:</span>
+                            <span class="font-bold text-gray-800">0 Hari</span>
+                        </div>
+                        <button class="w-full mt-2 bg-gray-50 text-brand-dark border border-gray-200 py-2.5 rounded-xl text-sm font-bold hover:bg-brand hover:text-white hover:border-brand transition-colors flex justify-center items-center gap-2">
+                            Lihat Detail <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Villa Card 2 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow group">
+                    <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-brand-light to-white flex items-center justify-between">
+                        <h3 class="font-bold text-brand-dark text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-house text-brand"></i> Nismara
+                        </h3>
+                        <span class="bg-yellow-500 text-white text-xs px-2.5 py-1 rounded-md font-bold shadow-sm">78% Hadir</span>
+                    </div>
+                    <div class="p-5 space-y-3">
+                        <div class="flex justify-between items-center text-sm border-b border-gray-50 pb-2">
+                            <span class="text-gray-500 font-medium">Jumlah Staff:</span>
+                            <span class="font-bold text-gray-800">4 Orang</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm border-b border-gray-50 pb-2">
+                            <span class="text-gray-500 font-medium">Total Terlambat:</span>
+                            <span class="font-bold text-status-terlambat">5 Hari</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm pb-2">
+                            <span class="text-gray-500 font-medium">Total Alpha/Izin:</span>
+                            <span class="font-bold text-status-alpha">1 Hari</span>
+                        </div>
+                        <button class="w-full mt-2 bg-gray-50 text-brand-dark border border-gray-200 py-2.5 rounded-xl text-sm font-bold hover:bg-brand hover:text-white hover:border-brand transition-colors flex justify-center items-center gap-2">
+                            Lihat Detail <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Villa Card 3 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow group">
+                    <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-brand-light to-white flex items-center justify-between">
+                        <h3 class="font-bold text-brand-dark text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-house text-brand"></i> Donoloyo
+                        </h3>
+                        <span class="bg-brand text-white text-xs px-2.5 py-1 rounded-md font-bold shadow-sm">92% Hadir</span>
+                    </div>
+                    <div class="p-5 space-y-3">
+                        <div class="flex justify-between items-center text-sm border-b border-gray-50 pb-2">
+                            <span class="text-gray-500 font-medium">Jumlah Staff:</span>
+                            <span class="font-bold text-gray-800">6 Orang</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm border-b border-gray-50 pb-2">
+                            <span class="text-gray-500 font-medium">Total Terlambat:</span>
+                            <span class="font-bold text-status-terlambat">1 Hari</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm pb-2">
+                            <span class="text-gray-500 font-medium">Total Alpha/Izin:</span>
+                            <span class="font-bold text-gray-800">0 Hari</span>
+                        </div>
+                        <button class="w-full mt-2 bg-gray-50 text-brand-dark border border-gray-200 py-2.5 rounded-xl text-sm font-bold hover:bg-brand hover:text-white hover:border-brand transition-colors flex justify-center items-center gap-2">
+                            Lihat Detail <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 4: INDIVIDU (PROFILE CARDS) ==================== -->
+        <div id="tab-individu" class="tab-content space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800">Profil Staff</h2>
+                </div>
+                <div class="relative w-full sm:w-72">
+                    <i class="fa-solid fa-search absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" placeholder="Cari staff..." class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-colors">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Staff 1 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col items-center text-center p-6 relative group">
+                    <div class="absolute top-4 right-4" title="Hadir Hari Ini">
+                        <span class="relative flex h-3 w-3">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-hadir opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-status-hadir"></span>
+                        </span>
+                    </div>
+                    <img src="https://placehold.co/100x100/1A7B8B/ffffff?text=BS" alt="Budi" class="w-20 h-20 rounded-full border-4 border-brand-light mb-4 shadow-sm object-cover group-hover:scale-105 transition-transform">
+                    <h3 class="font-bold text-gray-800 text-lg">Budi Santoso</h3>
+                    <p class="text-sm font-medium text-brand mb-1">Housekeeping</p>
+                    <p class="text-xs text-gray-500 mb-5"><i class="fa-solid fa-location-dot mr-1"></i> Ubu Villa Amarta</p>
+                    
+                    <button class="w-full bg-brand-light text-brand-dark py-2.5 rounded-xl text-sm font-bold hover:bg-brand hover:text-white transition-colors">
+                        Lihat Profil
+                    </button>
+                </div>
+
+                <!-- Staff 2 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col items-center text-center p-6 relative group">
+                    <div class="absolute top-4 right-4" title="Terlambat Hari Ini">
+                        <span class="relative flex h-3 w-3">
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-status-terlambat"></span>
+                        </span>
+                    </div>
+                    <img src="https://placehold.co/100x100/ca8a04/ffffff?text=SR" alt="Sari" class="w-20 h-20 rounded-full border-4 border-yellow-50 mb-4 shadow-sm object-cover group-hover:scale-105 transition-transform">
+                    <h3 class="font-bold text-gray-800 text-lg">Sari Rahmawati</h3>
+                    <p class="text-sm font-medium text-brand mb-1">Housekeeping</p>
+                    <p class="text-xs text-gray-500 mb-5"><i class="fa-solid fa-location-dot mr-1"></i> Ubu Villa Nismara</p>
+                    
+                    <button class="w-full bg-brand-light text-brand-dark py-2.5 rounded-xl text-sm font-bold hover:bg-brand hover:text-white transition-colors">
+                        Lihat Profil
+                    </button>
+                </div>
+
+                 <!-- Staff 3 -->
+                 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col items-center text-center p-6 relative group">
+                    <div class="absolute top-4 right-4" title="Belum Absen">
+                        <span class="relative flex h-3 w-3">
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-gray-300"></span>
+                        </span>
+                    </div>
+                    <img src="https://placehold.co/100x100/6b7280/ffffff?text=AW" alt="Anton" class="w-20 h-20 rounded-full border-4 border-gray-50 mb-4 shadow-sm object-cover opacity-70 group-hover:scale-105 transition-transform">
+                    <h3 class="font-bold text-gray-800 text-lg">Anton Wijaya</h3>
+                    <p class="text-sm font-medium text-brand mb-1">Housekeeping</p>
+                    <p class="text-xs text-gray-500 mb-5"><i class="fa-solid fa-location-dot mr-1"></i> Ubu Villa Donoloyo</p>
+                    
+                    <button class="w-full bg-gray-50 text-gray-600 border border-gray-200 py-2.5 rounded-xl text-sm font-bold hover:bg-gray-100 transition-colors">
+                        Lihat Profil
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 5: RINCIAN LAPORAN ==================== -->
+        <div id="tab-laporan" class="tab-content space-y-6">
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <div class="flex flex-col md:flex-row gap-4 mb-6">
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Rentang Tanggal</label>
+                        <input type="date" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand">
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Filter Villa</label>
+                        <select class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand">
+                            <option>Semua Villa</option>
+                            <option>Amarta</option>
+                            <option>Nismara</option>
+                        </select>
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Status</label>
+                        <select class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand">
+                            <option>Semua Status</option>
+                            <option>Hadir (Tepat Waktu)</option>
+                            <option>Terlambat</option>
+                            <option>Alpha / Izin</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button class="w-full md:w-auto bg-brand text-white px-6 py-2.5 rounded-xl hover:bg-brand-dark transition-colors font-bold text-sm shadow-sm flex justify-center gap-2">
+                            <i class="fa-solid fa-filter"></i> Terapkan
+                        </button>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-100 pt-6">
+                    <!-- Placeholder Data Table -->
+                    <div class="bg-brand-light/30 border border-brand/20 rounded-xl p-8 text-center">
+                        <div class="text-brand text-4xl mb-3"><i class="fa-solid fa-table-list"></i></div>
+                        <h4 class="font-bold text-gray-800 text-lg mb-1">Data Rincian Tersedia</h4>
+                        <p class="text-gray-500 text-sm mb-4">Gunakan filter di atas untuk menampilkan log presensi terperinci, atau ekspor seluruh data ke Excel.</p>
+                        <button class="bg-white border border-gray-200 text-gray-700 font-bold text-sm px-6 py-2 rounded-xl shadow-sm hover:bg-gray-50 transition-colors">
+                            <i class="fa-solid fa-file-excel text-green-600 mr-2"></i> Ekspor ke Google Sheets
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==================== TAB 6: PENGAJUAN IZIN ==================== -->
+        <div id="tab-izin" class="tab-content space-y-6">
+            
+            <div class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800">Menunggu Persetujuan</h2>
+                    <p class="text-sm text-gray-500">Tinjau permohonan izin atau cuti dari staff.</p>
+                </div>
+                <span class="bg-red-50 text-red-600 border border-red-100 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i> 2 Permohonan Baru
+                </span>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-brand-light text-brand-dark text-xs uppercase tracking-wider">
+                                <th class="px-6 py-4 font-bold">Staff & Villa</th>
+                                <th class="px-6 py-4 font-bold">Tanggal Izin</th>
+                                <th class="px-6 py-4 font-bold">Jenis & Keterangan</th>
+                                <th class="px-6 py-4 font-bold text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 text-sm">
+                            <!-- Permintaan 1 -->
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <p class="font-bold text-gray-800">Dewi Lestari</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">Ubu Villa Nismara</p>
+                                </td>
+                                <td class="px-6 py-4 font-medium text-gray-700">14 Nov 2026</td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 text-blue-600 text-xs font-bold mb-1.5 border border-blue-100">
+                                        <i class="fa-solid fa-notes-medical"></i> Sakit
+                                    </span>
+                                    <p class="text-gray-600 text-sm">Demam tinggi sejak malam. <a href="#" class="text-brand hover:underline font-medium">Lihat Surat Dokter</a></p>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex justify-center gap-2">
+                                        <button class="bg-status-hadir hover:bg-green-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 active:scale-95">
+                                            <i class="fa-solid fa-check"></i> Setujui
+                                        </button>
+                                        <button class="bg-white border border-gray-200 text-gray-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 px-3.5 py-2 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 active:scale-95">
+                                            <i class="fa-solid fa-xmark"></i> Tolak
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Permintaan 2 -->
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <p class="font-bold text-gray-800">Roni Pratama</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">Ubu Villa Amarta</p>
+                                </td>
+                                <td class="px-6 py-4 font-medium text-gray-700">15 Nov 2026</td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-purple-50 text-purple-600 text-xs font-bold mb-1.5 border border-purple-100">
+                                        <i class="fa-solid fa-people-roof"></i> Keperluan Keluarga
+                                    </span>
+                                    <p class="text-gray-600 text-sm">Menghadiri acara keluarga di luar kota.</p>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex justify-center gap-2">
+                                        <button class="bg-status-hadir hover:bg-green-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 active:scale-95">
+                                            <i class="fa-solid fa-check"></i> Setujui
+                                        </button>
+                                        <button class="bg-white border border-gray-200 text-gray-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 px-3.5 py-2 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 active:scale-95">
+                                            <i class="fa-solid fa-xmark"></i> Tolak
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // Tab Navigation Logic
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Reset all tab buttons to default inactive state
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('active', 'border-brand', 'text-brand');
+                el.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Style selected tab button (brand teal)
+            const activeBtnId = 'btn-' + tabId.split('-')[1];
+            const activeBtn = document.getElementById(activeBtnId);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-transparent', 'text-gray-500');
+                activeBtn.classList.add('active', 'border-brand', 'text-brand');
+            }
+
+            // Initialize chart if tab-bulanan is opened for the first time
+            if (tabId === 'tab-bulanan' && !window.isChartRendered) {
+                renderMonthlyChart();
+                window.isChartRendered = true;
+            }
+        }
+
+        // Dummy Chart Initialization (using Chart.js)
+        function renderMonthlyChart() {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            
+            // Simulate 30 days of data
+            const labels = Array.from({length: 30}, (_, i) => i + 1);
+            const dataHadir = labels.map(() => Math.floor(Math.random() * 5) + 20); // 20-25
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Total Hadir',
+                            data: dataHadir,
+                            backgroundColor: '#1A7B8B', // Brand Teal
+                            borderRadius: 4,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1f2937',
+                            padding: 12,
+                            titleFont: { size: 13, family: 'Inter' },
+                            bodyFont: { size: 14, family: 'Inter', weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 30,
+                            grid: { color: '#f3f4f6', drawBorder: false },
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            grid: { display: false, drawBorder: false },
+                            ticks: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-gray-50 text-gray-800 antialiased;
+  }
+  /* Ikon inline memakai stroke currentColor — samakan dengan teks. */
+  button svg,
+  a svg {
+    @apply shrink-0;
+  }
+}
+
+@layer components {
+  /* Scrollbar tipis untuk area scroll horizontal (tab nav, tabel). */
+  .scroll-halus::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+  }
+  .scroll-halus::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-gray-300;
+  }
+  .scroll-halus::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  .scroll-halus {
+    scrollbar-width: thin;
+  }
+  .scroll-halus::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    @apply bg-white;
+  }
+  .cetak-full {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  table {
+    page-break-inside: auto;
+  }
+  tr {
+    page-break-inside: avoid;
+  }
+}
